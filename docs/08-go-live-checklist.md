@@ -54,7 +54,8 @@
 | Express: `403` | Plan doesn't include Express Wallet, or expired | Change / renew the plan |
 | Express: `409` | Settlement wallet not set up, switched off, or no network enabled | **Payments → Express Wallet** |
 | Express deposit not credited | Below the minimum (`dust`), wrong token or network, still confirming | Check **Express Wallet → Deposits** and the explorer link |
-| Express not shown on the checkout | Test order; plan/wallet not set up; order amount + fee below the minimum deposit | Use a live order and check the setup |
+| Express not shown on the checkout | Test order; plan or wallet not set up | Use a live order and check the setup |
+| Checkout Express order not paid | More than $0.10 short (often the exchange's withdrawal fee) | The buyer sends the rest to the same address; after expiry the order is in manual review |
 | Card order became `failed` | Card not 3D Secure authenticated while strict mode is on; refunded automatically | Expected. The buyer can retry with a 3D Secure card |
 
 ## 8.3 Support

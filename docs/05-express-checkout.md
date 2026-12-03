@@ -9,8 +9,8 @@ Express Wallet gives each of your customers **one permanent crypto deposit addre
 | | |
 |--|--|
 | Tokens | USDT, USDC |
-| Networks | BNB Smart Chain (BEP-20), Polygon, Base, Arbitrum One, OP Mainnet, Ethereum (ERC-20); the merchant chooses which are enabled |
-| Address | The **same address on every EVM network**. It is a smart-contract (CREATE2) address with **no private key**: funds sent to it can only be forwarded to the merchant's settlement wallet. Nobody, PayerNex included, can send them anywhere else |
+| Networks | BNB Smart Chain (BEP-20), Polygon, Base, Arbitrum One, OP Mainnet, Avalanche C-Chain, opBNB, Ethereum (ERC-20), and Tron (TRC-20); the merchant chooses which are enabled. See [the network table](#networks) |
+| Address | The **same `0x…` address on every EVM network**; Tron gets its own `T…` address. It is a smart-contract (CREATE2) address with **no private key**: funds sent to it can only be forwarded to the merchant's settlement wallet. Nobody, PayerNex included, can send them anywhere else |
 | Settlement | Each deposit is swept automatically to the merchant's own wallet |
 | Confirmation | Usually about a minute (Ethereum about 5 minutes) |
 | Currency credited | USD, 1 USDT/USDC = 1 USD, minus the customer fee the merchant set |
@@ -22,6 +22,22 @@ Why it is required:
 - **Top-ups without an order**: perfect for "add funds" / wallet balances (GSM and SMM panels, game credits, SaaS credit).
 - **Shops without their own Express code still get it**: it appears on the hosted checkout automatically (Option A).
 
+### Networks
+
+| Network | `network` value | Tokens | Address |
+|---------|-----------------|--------|---------|
+| BNB Smart Chain (BEP-20) | `bsc` | USDT, USDC | `0x…` (same on all EVM networks) |
+| Polygon | `polygon` | USDT, USDC | same `0x…` |
+| Base | `base` | USDC, USDT | same `0x…` |
+| Arbitrum One | `arbitrum` | USDT, USDC | same `0x…` |
+| OP Mainnet | `optimism` | USDT, USDC | same `0x…` |
+| Avalanche C-Chain | `avalanche` | USDT, USDC | same `0x…` |
+| opBNB | `opbnb` | USDT | same `0x…` |
+| Ethereum (ERC-20) | `ethereum` | USDT, USDC | same `0x…` |
+| Tron (TRC-20) | `tron` | USDT | its **own** `T…` address |
+
+A network appears in `networks[]` only when PayerNex has switched it on **and** the merchant ticked it (Tron also needs the merchant's TRON wallet). Always show each entry with **its own** `address`, and never reject a `network` value you don't recognise: new networks are added over time.
+
 ## 2. How the merchant enables it
 
 The merchant (or you, for your own site) does this once in the dashboard. Put these steps in your plugin's setup guide.
@@ -29,9 +45,9 @@ The merchant (or you, for your own site) does this once in the dashboard. Put th
 1. **Plan.** Express Wallet must be included in the merchant's plan, with an active subscription. If it isn't, the dashboard page shows "Express Wallet is not included in your current plan" and the API returns `403`. See [pricing](https://payernex.com/pricing).
 2. **Dashboard → Payments → Express Wallet → Address tab → Add wallet.**
    - **Wallet address**: an EVM address the merchant controls (Trust Wallet, MetaMask, SafePal, Ledger…). **Not an exchange deposit address.** Every deposit is forwarded here.
-   - **Enabled networks**: tick the networks to accept (start with BNB Smart Chain and Polygon: lowest fees).
+   - **Enabled networks**: tick the networks to accept (BNB Smart Chain, opBNB and Polygon have the lowest fees). For **Tron**, also enter the merchant's own TRON wallet (`T…`): TRON wallets use a different address from `0x` wallets.
    - **Fee %** and **Fixed fee (USD)**: the fee charged to the customer, deducted from what they are credited. Can be 0.
-   - **Minimum deposit**: deposits below it are not credited (status `dust`); the money still reaches the wallet. Default 10.
+   - **Minimum deposit**: deposits below it are not credited (status `dust`, shown as "Below minimum"); the money still reaches the wallet. Default 10; **0 = no minimum**. Up to $0.10 short of the minimum still counts (exchanges often take their fee from the amount).
    - Save. Changing the address later needs the account password and gives every customer a new address.
 3. **Billing tab: platform fee balance.** PayerNex charges a small platform fee per credited deposit (shown on the Billing tab). It is taken from a **prepaid fee balance** that the merchant tops up on that tab. If the balance is empty, deposits are still credited and the fee is taken on-chain from the deposit during the sweep instead. Keep it topped up.
 4. **Dashboard → Developer**: copy the API key (live) and the Webhook Secret into your site or plugin.
@@ -47,9 +63,11 @@ Once step 2 is done, **every live order's checkout shows "Express Wallet" as a p
 
 - the order is live (not a test order),
 - the plan includes Express Wallet and the settlement wallet is active with at least one network,
-- the order amount plus the customer fee is at least the minimum deposit.
+- (the merchant's minimum deposit does **not** apply to orders).
 
 The buyer picks Express Wallet, gets a deposit address made just for that order, and sends USDT/USDC. The customer fee is added on top of the order amount, so the merchant still receives the full order amount. When the quoted amount has arrived, the order becomes `paid` and **your normal `payment.completed` webhook fires**, exactly like any other gateway.
+
+The checkout shows the buyer **exactly** what to send. When paying from an exchange, the buyer enters the exchange's withdrawal fee and the checkout adds it, so the right amount arrives; a popup explains that only the exact amount is confirmed automatically. Up to **$0.10 short** still pays the order. A larger shortfall waits for the rest; if the order expires first it goes to `manual_review` (`order.review` on webhook endpoints) and the merchant approves or rejects it.
 
 So any integration that follows the normal order flow (create order → redirect → verify webhook) already supports Express on the checkout. Your job as a plugin author:
 
@@ -141,9 +159,9 @@ const popup = window.open(orderUrl, 'payernex_express', 'width=460,height=760');
         allow="clipboard-write" title="Pay with crypto"></iframe>
 ```
 
-**c) Your own UI**: show `address` with a QR code, the `networks` list with their tokens, `min_deposit`, and the fee. Remind the customer to send **only USDT or USDC on an enabled network**.
+**c) Your own UI**: show each entry of `networks` with **its own** `address` (Tron's is a different `T…` address) and a QR code, its tokens, `min_deposit` (hide it when `0`), and the fee. Remind the customer to send **only USDT or USDC on an enabled network**.
 
-The hosted page already has the coin and network picker, QR, copy button, the minimum and fee, and a live "payment received" screen.
+The hosted page already has the coin and network picker, QR, copy button, the minimum and fee, a list of networks that are **not** accepted, a "Wallet app" QR (EIP-681: opens Trust Wallet / MetaMask on the right network and token) and a live "payment received" screen.
 
 A ready-made helper that does (a) and (b) with all the checks is in [`examples/express-checkout-widget`](../examples/express-checkout-widget).
 
@@ -274,7 +292,9 @@ for (const dep of deps) {
 
 ## 7. Frequently asked
 
-**Can the customer send any amount?** Yes. Anything at or above the minimum deposit is credited (minus the fee). Below it is `dust` and isn't credited.
+**Can the customer send any amount?** Yes. Anything at or above the minimum deposit is credited (minus the fee); up to $0.10 short of the minimum still counts. Below that it is `dust` ("Below minimum") and isn't credited. With minimum `0` every deposit that is larger than the customer fee is credited.
+
+**What if a checkout customer sends a little less?** Up to $0.10 short still pays the order. More than that waits for the rest; if the order expires first it goes to `manual_review` so the merchant can approve or reject it.
 
 **What if they send the wrong token or network?** Only USDT and USDC on enabled networks are detected. Other tokens or networks are not credited automatically; the merchant has to handle them by hand. Say this clearly on your page.
 

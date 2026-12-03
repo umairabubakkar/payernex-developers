@@ -247,7 +247,7 @@ Send `customer_ref` and `customer_country` with create-order so you can write St
 ## Hosted checkout
 
 - The buyer sees every active gateway on your account (plus gateways shared with you), filtered by each gateway's currency rules against `local_currency` (or `currency`). Card gateways are hidden below their minimum charge.
-- When Express Wallet is set up and your plan includes it, **Express Wallet appears on the checkout as a payment method automatically** (live orders only). See [05-express-checkout.md](05-express-checkout.md#3-option-a-express-wallet-on-the-hosted-checkout-no-code).
+- When Express Wallet is set up and your plan includes it, **Express Wallet appears on the checkout as a payment method automatically** (live orders only). The buyer sees the exact amount to send and can add their exchange's withdrawal fee. Up to **$0.10 short** still pays the order (`payment.completed`); a larger shortfall goes to `manual_review` when the order expires (`order.review` on webhook endpoints). See [05-express-checkout.md](05-express-checkout.md#3-option-a-express-wallet-on-the-hosted-checkout-no-code).
 - The page counts down to `expires_at` and updates itself when the payment is confirmed. Paid → redirect to `success_url`. Expired → "Return to site" link to `cancel_url`, redirect after 5 seconds.
 
 ---
@@ -283,7 +283,8 @@ Response `200`:
     "address": "0x67BA74348b412A8F4493FDD63eaD9C5Ea5b10Bf0",
     "networks": [
       { "network": "bsc", "name": "Binance [BEP-20]", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"] },
-      { "network": "polygon", "name": "Polygon", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"] }
+      { "network": "polygon", "name": "Polygon", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"] },
+      { "network": "tron", "name": "Tron [TRC-20]", "address": "TXyz…9Pq", "tokens": ["USDT"] }
     ],
     "min_deposit": 10,
     "fee": { "percent": 0, "fixed": 0.1 },
@@ -299,6 +300,24 @@ Response `200`:
 | `409` `Set up your Express Wallet settlement address…` | Express Wallet not set up or switched off |
 | `409` `No Express Wallet network is enabled.` | Enable at least one network |
 | `422` | Invalid field |
+
+`min_deposit` is the merchant's minimum per deposit; **`0` = no minimum**. Deposits up to **$0.10 short** of the minimum still count, because exchanges often take their withdrawal fee from the amount.
+
+#### Networks
+
+| Network | `network` value | Tokens | Address |
+|---------|-----------------|--------|---------|
+| BNB Smart Chain (BEP-20) | `bsc` | USDT, USDC | `0x…` (same on all EVM networks) |
+| Polygon | `polygon` | USDT, USDC | same `0x…` |
+| Base | `base` | USDC, USDT | same `0x…` |
+| Arbitrum One | `arbitrum` | USDT, USDC | same `0x…` |
+| OP Mainnet | `optimism` | USDT, USDC | same `0x…` |
+| Avalanche C-Chain | `avalanche` | USDT, USDC | same `0x…` |
+| opBNB | `opbnb` | USDT | same `0x…` |
+| Ethereum (ERC-20) | `ethereum` | USDT, USDC | same `0x…` |
+| Tron (TRC-20) | `tron` | USDT | its **own** `T…` address |
+
+A network appears in `networks[]` only when PayerNex has switched it on **and** the merchant ticked it (Tron also needs the merchant's TRON wallet). Always show each entry with **its own** `address`, and never reject a `network` value you don't recognise: new networks are added over time.
 
 ### Read deposits
 
@@ -330,8 +349,8 @@ Deposit object:
 
 | `status` | Meaning | Credit the customer? |
 |----------|---------|----------------------|
-| `credited` | Confirmed on-chain and above the minimum | **Yes**, `credited_amount` USD, once per `deposit_id` |
-| `dust` | Below your minimum deposit. The funds still reach your wallet | No (or handle it by hand) |
+| `credited` | Confirmed on-chain and at least the minimum | **Yes**, `credited_amount` USD, once per `deposit_id` |
+| `dust` | "Below minimum": more than $0.10 short of the merchant's minimum deposit, or nothing left after the customer fee. No webhook is sent. The funds still reach the merchant's wallet | No (or handle it by hand) |
 | `unclaimed` | Arrived while Express Wallet or the account was inactive. Funds still reach your wallet | No (contact support or handle it by hand) |
 
 Only `credited` deposits send `express_wallet.paid`.

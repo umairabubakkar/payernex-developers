@@ -129,7 +129,8 @@ Add, at minimum:
 2. **An Express IPN handler** at `/payernex/express-ipn` that verifies the signature, confirms with `GET /api/v1/express-wallet/deposits/{id}`, and credits `credited_amount` USD **once per `deposit_id`** (unique index).
 3. **A deposits table** in your plugin: `deposit_id` (unique), `client_id`, `credited_amount`, `token`, `network`, `tx_hash`, `created_at`.
 4. **A reconcile job** using `?since_id=`.
-5. **Currency:** credits arrive in USD. If the platform balance is in another currency, convert with the same rate setting the order checkout uses, and store both values.
+5. **Networks:** render `networks[]` from the API (each entry has its own `address`; Tron's is a `T…` address), and credit any `network` value in the webhook: new networks are added over time.
+6. **Currency:** credits arrive in USD. If the platform balance is in another currency, convert with the same rate setting the order checkout uses, and store both values.
 
 If the platform has **no balance** (a plain shop), Express still works through the hosted checkout automatically (Option A in the Express guide); say so in the plugin's README.
 

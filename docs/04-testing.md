@@ -60,7 +60,7 @@ Express Wallet addresses are real smart-contract addresses on public blockchains
 
 **Step 2. Your page.** Call `POST /api/v1/express_wallet` with the live key and a test customer ID such as `test-user-1`. Open `order_url` in your iframe or popup and check that it shows, that **Back** closes it, and that the address and QR match `address` in the response.
 
-**Step 3. One real small deposit.** In **Dashboard → Payments → Express Wallet**, temporarily set **Minimum deposit** to `1`. Send 1–2 USDT on a cheap network (BNB Smart Chain or Polygon) from any wallet or exchange to the test customer's address. Then check:
+**Step 3. One real small deposit.** In **Dashboard → Payments → Express Wallet**, temporarily set **Minimum deposit** to `0` (no minimum). Send 1–2 USDT on a cheap network (BNB Smart Chain or Polygon) from any wallet or exchange to the test customer's address. Then check:
 
 | Check | Expected |
 |-------|----------|
@@ -100,7 +100,8 @@ Run all of these before going live.
 - [ ] iframe and/or popup opens, Back closes it
 - [ ] Real 1-USDT deposit → credited once with `credited_amount`
 - [ ] Resent `express_wallet.paid` → not credited again
-- [ ] Deposit below minimum → `dust`, not credited
+- [ ] Deposit more than $0.10 below the minimum → `dust` ("Below minimum"), not credited, no webhook
+- [ ] Webhook with a `network` other than `bsc` (e.g. `tron` with `T…` addresses) is credited too
 - [ ] `since_id` reconcile job finds a deposit whose webhook you blocked
 
 **Go live:** swap the test key for the live key, switch "Accept test payments" off, make one small real payment. See [08-go-live-checklist.md](08-go-live-checklist.md).

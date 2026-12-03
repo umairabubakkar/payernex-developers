@@ -175,6 +175,8 @@ X-Webhook-Event: express_wallet.paid
 }
 ```
 
+`network` can be any enabled network (`bsc`, `polygon`, `base`, `arbitrum`, `optimism`, `avalanche`, `opbnb`, `ethereum`, `tron`); don't reject values you don't know. On Tron, `address` and `from` are `T…` addresses and `explorer_url` points to Tronscan. Deposits below the merchant's minimum (`dust`) send no webhook.
+
 Note the different shape: the event name is in `type` and the fields are inside `data`. It is signed with your account **Webhook Secret**, like `payment.completed`.
 
 On a **webhook endpoint** subscribed to `express_wallet.paid`, the body is flat instead: the `data` fields plus `"event": "express_wallet.paid"` and `delivered_at`, signed with the endpoint's secret in `X-PayerNex-Signature`.
@@ -218,7 +220,7 @@ All endpoint events are signed with the endpoint's secret in `X-PayerNex-Signatu
 | Event | When | Body |
 |-------|------|------|
 | `order.paid` | An order becomes paid | Same fields as `payment.completed` |
-| `order.review` | A payment arrived but didn't match; waiting for the merchant | Same fields, `status: "manual_review"`. **Don't deliver goods** |
+| `order.review` | A payment arrived but didn't match, or an Express Wallet checkout payment arrived more than $0.10 short and the order expired; waiting for the merchant | Same fields, `status: "manual_review"`. **Don't deliver goods** |
 | `order.expired` | Payment window closed | Same fields, `status: "expired"` |
 | `order.refunded` | A refund succeeded or is pending | `refund_id`, `amount`, `currency`, `status`, `reason`, `total_refunded`, `fully_refunded` |
 | `payment.disputed` | Card dispute opened or closed | As above |
