@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+config.php
+# local data
+*.sqlite
+*.sqlite3
+data/
+# dependencies / build
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

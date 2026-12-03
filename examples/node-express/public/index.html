@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayerNex example shop</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #111; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 0; background: #111; color: #fff; cursor: pointer; }
+    button.alt { background: #fff; color: #111; border: 1px solid #d1d5db; margin-left: 8px; }
+    .muted { color: #6b7280; font-size: 14px; }
+    #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #065f46; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Example shop</h1>
+
+  <div class="card">
+    <h2>1. Pay an invoice</h2>
+    <p>Invoice #1001, 5.00 USD</p>
+    <form method="post" action="/pay/1001"><button type="submit">Pay with PayerNex</button></form>
+    <p class="muted">Goes to the hosted checkout. With a test key, press "Simulate successful payment".</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Add funds with crypto (Express Checkout)</h2>
+    <p>Balance: <strong id="balance">…</strong> USD</p>
+    <button type="button" id="popup">Add funds (popup)</button>
+    <button type="button" class="alt" id="iframe">Add funds (in page)</button>
+    <p class="muted">USDT or USDC on any enabled network. Needs your live key (PAYERNEX_LIVE_API_KEY).</p>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/widget/payernex-express.js"></script>
+  <script>
+    function refreshBalance() {
+      fetch('/api/me').then(function (r) { return r.json(); }).then(function (me) {
+        document.getElementById('balance').textContent = me.balance;
+      });
+    }
+    function toast(text) {
+      var t = document.getElementById('toast'); t.textContent = text; t.style.display = 'block';
+      setTimeout(function () { t.style.display = 'none'; }, 5000);
+    }
+    function addFunds(mode) {
+      // Your server creates/fetches the address with the API key; the browser never sees the key.
+      fetch('/api/add-funds', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (data) {
+        if (!data.order_url) return toast(data.error || 'Not available right now');
+        PayerNexExpress.open({
+          url: data.order_url,
+          mode: mode,
+          onPaid: function (d) {
+            toast('Received ' + d.amount + ' ' + d.token + '. Updating your balance…');
+            // The balance changes when OUR server has processed the signed webhook.
+            setTimeout(refreshBalance, 3000);
+          },
+          onClose: refreshBalance
+        });
+      });
+    }
+    document.getElementById('popup').onclick = function () { addFunds('popup'); };
+    document.getElementById('iframe').onclick = function () { addFunds('iframe'); };
+    refreshBalance();
+  </script>
+</body>
+</html>

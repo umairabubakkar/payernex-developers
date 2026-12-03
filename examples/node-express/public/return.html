@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment status</title>
+  <style>body { font: 16px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }</style>
+</head>
+<body>
+  <h1 id="title">Confirming your payment…</h1>
+  <p id="text">This usually takes a few seconds.</p>
+  <p><a href="/">Back to the shop</a></p>
+  <script>
+    // Opening this page proves nothing. Ask our server, which asks PayerNex.
+    var id = new URLSearchParams(location.search).get('invoice');
+    var tries = 0;
+    (function check() {
+      fetch('/api/invoices/' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (inv) {
+        if (inv.paid) {
+          document.getElementById('title').textContent = 'Payment received';
+          document.getElementById('text').textContent = 'Invoice #' + inv.id + ' is paid. Thank you!';
+        } else if (++tries < 20) {
+          setTimeout(check, 3000);
+        } else {
+          document.getElementById('text').textContent = 'Still waiting. We will update your invoice as soon as the payment is confirmed.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

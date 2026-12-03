@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Express Checkout widget demo</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    input { width: 100%; font: inherit; padding: 8px; box-sizing: border-box; }
+    button { font: inherit; padding: 10px 16px; margin: 12px 8px 0 0; border-radius: 8px; border: 0; background: #111; color: #fff; cursor: pointer; }
+    pre { background: #f3f4f6; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Express Checkout widget demo</h1>
+  <p>Create an address with <code>POST /api/v1/express_wallet</code> (live key) and paste its <code>order_url</code>:</p>
+  <label for="url">order_url</label>
+  <input id="url" placeholder="https://payernex.com/express/…">
+  <button type="button" id="popup">Open as popup</button>
+  <button type="button" id="iframe">Open in page</button>
+  <h2>Events</h2>
+  <pre id="log">(none yet)</pre>
+  <script src="payernex-express.js"></script>
+  <script>
+    function log(line) { var el = document.getElementById('log'); el.textContent = (el.textContent === '(none yet)' ? '' : el.textContent + '\n') + new Date().toLocaleTimeString() + '  ' + line; }
+    function go(mode) {
+      try {
+        PayerNexExpress.open({
+          url: document.getElementById('url').value.trim(), mode: mode,
+          onPaid: function (d) { log('paid ' + JSON.stringify(d)); },
+          onClose: function () { log('closed'); }
+        });
+      } catch (e) { log('error: ' + e.message); }
+    }
+    document.getElementById('popup').onclick = function () { go('popup'); };
+    document.getElementById('iframe').onclick = function () { go('iframe'); };
+  </script>
+</body>
+</html>

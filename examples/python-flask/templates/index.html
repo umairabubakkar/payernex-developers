@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayerNex Flask example</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 0; background: #111; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Flask example</h1>
+  <div class="card">
+    <h2>Invoice #{{ invoice.id }}: {{ '%.2f' % invoice.total }} {{ invoice.currency }}</h2>
+    {% if invoice.paid %}<p><strong>Paid</strong> ({{ invoice.transaction_id }})</p>
+    {% else %}<form method="post" action="/pay/{{ invoice.id }}"><button>Pay with PayerNex</button></form>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Balance: {{ '%.2f' % user.balance }} USD</h2>
+    <button type="button" id="add">Add funds with crypto</button>
+  </div>
+  <script src="/widget/payernex-express.js"></script>
+  <script>
+    document.getElementById('add').onclick = function () {
+      fetch('/api/add-funds', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.order_url) return alert(d.error || 'Not available right now');
+        PayerNexExpress.open({
+          url: d.order_url, mode: 'popup',
+          onPaid: function () { setTimeout(function () { location.reload(); }, 3000); },
+          onClose: function () { location.reload(); }
+        });
+      });
+    };
+  </script>
+</body>
+</html>

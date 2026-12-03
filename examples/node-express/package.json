@@ -1,0 +1,11 @@
+{
+  "name": "payernex-example-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayerNex example: orders + Express Checkout (Express Wallet) with Node.js and Express",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" },
+  "license": "MIT"
+}
