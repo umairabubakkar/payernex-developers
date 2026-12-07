@@ -239,7 +239,7 @@ Send `customer_ref` and `customer_country` with create-order so you can write St
 
 - `currency`: `USDT` (default), `BTC`, `ETH`, `BNB`, `BUSD`, `PKR`, `USD`.
 - **Bank transfers:** also send `local_amount` + `local_currency` (for example the PKR total) so the buyer sees the amount to send. Without them the checkout converts the order amount itself.
-- **Blockchain gateways (TRC20/BEP20 USDT):** on-chain payments have no memo, so PayerNex matches them by exact amount. It keeps your amount to 3 decimals and adds 0.001–0.999 so two pending orders never share an amount (25 may become 25.417). The buyer must send exactly that.
+- **Blockchain gateways (TRC20/BEP20 USDT):** on-chain payments have no memo, so PayerNex matches them by exact amount. It keeps your amount to 3 decimals and adds the smallest free extra (0.001, then 0.003, 0.005… while other orders on the same wallet are pending) so two pending orders never share an amount: 25 usually becomes 25.001. The buyer must send exactly that.
 - **Binance Pay:** the buyer enters `note_code` as the note. A payment within 1% is accepted automatically; anything else goes to `manual_review`.
 - **Express Wallet on the checkout:** the customer fee is added on top of the order amount so you still receive the full order amount.
 - Always check `paid_amount` and `paid_currency`.
