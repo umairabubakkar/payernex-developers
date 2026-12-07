@@ -225,7 +225,7 @@ All endpoint events are signed with the endpoint's secret in `X-PayerNex-Signatu
 | `order.refunded` | A refund succeeded or is pending | `refund_id`, `amount`, `currency`, `status`, `reason`, `total_refunded`, `fully_refunded` |
 | `payment.disputed` | Card dispute opened or closed | As above |
 | `invoice.paid` | A PayerNex invoice was paid through its payment link | `invoice_number`, `amount`, `currency`, `customer_name`, `customer_email`, `order_ref`, `paid_at` |
-| `transaction.unclaimed` | A bank alert matched no pending order | Parsed alert fields (any can be `null`) |
+| `transaction.unclaimed` | A bank alert matched no pending order | Parsed alert fields (any can be `null`). From an India UPI gateway: `gateway_type: "upi"`, `currency: "INR"`, and `bank_tx_id` is the 12-digit UPI reference (UTR) |
 | `express_wallet.paid` | An Express Wallet deposit was credited | Flat deposit fields |
 | `test.ping` | You pressed **Send test** on the endpoint | Use it to check your signature code |
 
