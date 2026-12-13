@@ -282,9 +282,9 @@ Response `200`:
     "merchant_client_id": "1042",
     "address": "0x67BA74348b412A8F4493FDD63eaD9C5Ea5b10Bf0",
     "networks": [
-      { "network": "bsc", "name": "Binance [BEP-20]", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"] },
-      { "network": "polygon", "name": "Polygon", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"] },
-      { "network": "tron", "name": "Tron [TRC-20]", "address": "TXyz…9Pq", "tokens": ["USDT"] }
+      { "network": "bsc", "name": "Binance [BEP-20]", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"], "fee": { "percent": 0, "fixed": 0.1 } },
+      { "network": "polygon", "name": "Polygon", "address": "0x67BA…0Bf0", "tokens": ["USDT", "USDC"], "fee": { "percent": 0, "fixed": 0.1 } },
+      { "network": "tron", "name": "Tron [TRC-20]", "address": "TXyz…9Pq", "tokens": ["USDT"], "fee": { "percent": 0, "fixed": 1 } }
     ],
     "min_deposit": 10,
     "fee": { "percent": 0, "fixed": 0.1 },
@@ -300,6 +300,8 @@ Response `200`:
 | `409` `Set up your Express Wallet settlement address…` | Express Wallet not set up or switched off |
 | `409` `No Express Wallet network is enabled.` | Enable at least one network |
 | `422` | Invalid field |
+
+`fee` is the merchant's default customer fee, deducted from what the customer is credited. A merchant can set a **different fee per network** (for example a higher one on Tron or Ethereum), so each entry of `networks[]` carries its own `fee` (`percent` + `fixed` USD): show the fee of the network the customer picks. The fee actually taken from a deposit is the `fee` field of `express_wallet.paid`.
 
 `min_deposit` is the merchant's minimum per deposit; **`0` = no minimum**. Deposits up to **$0.10 short** of the minimum still count, because exchanges often take their withdrawal fee from the amount.
 
