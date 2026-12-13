@@ -132,7 +132,7 @@ X-Webhook-Event: payment.completed
 3. Find your invoice by `order_ref` (not by `customer_id` or `description` alone). Unknown → `200` and log it.
 4. Already paid → `200` and stop (idempotency).
 5. `GET /api/v1/order/{order_ref}` with your key. Use **its** `status`, `paid_amount`, `paid_currency`.
-6. `status` must be `paid`; `paid_currency` must be what you expect and `paid_amount` at least the invoice amount (allow for rounding). Otherwise flag the invoice for review.
+6. `status` must be `paid`; `paid_currency` must be what you expect and `paid_amount` at least the invoice amount (allow for rounding). Otherwise flag the invoice for review. `paid_amount` never includes a customer fee the merchant charges on a bank or UPI gateway (or a card surcharge): that fee is the merchant's, not the customer's credit.
 7. Mark the invoice paid, store `transaction_id`, reply `200` within 15 seconds. Do slow work (emails, provisioning) after replying or in a queue.
 
 ## 3.4 `express_wallet.paid`
