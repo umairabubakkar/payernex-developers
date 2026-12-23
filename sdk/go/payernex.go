@@ -216,6 +216,7 @@ type Order struct {
 	Status        string   `json:"status"`
 	PaidAmount    *float64 `json:"paid_amount"`
 	PaidCurrency  *string  `json:"paid_currency"`
+	TransactionID *string  `json:"transaction_id"`
 	CustomerID    *string  `json:"customer_id"`
 	CustomerEmail *string  `json:"customer_email"`
 	Description   *string  `json:"description"`
