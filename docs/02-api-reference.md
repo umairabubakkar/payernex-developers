@@ -130,7 +130,7 @@ Use it to confirm a webhook before you fulfil, or to poll if you missed one.
 |-------|-------------|
 | `paid_amount`, `paid_currency` | What was actually received. `null` until a payment is detected. It can be in another currency than `amount`, for example PKR for a bank transfer on a USDT order. Payments on a merchant's custom gateway are reported in your invoice's own currency (`local_currency` if you sent one). **Check these, not `amount`** |
 | `status` | See [Order statuses](#order-statuses) |
-| `transaction_id` | Payment reference, the same as in the webhook: blockchain hash → Binance order number → Binance internal ID → manual transaction ID → `order_ref`. `null` until a payment is detected |
+| `transaction_id` | Payment reference, the same as in the webhook: blockchain hash → Binance order number → Binance internal ID → manual transaction ID → bank or card ID (bank transaction ID, UPI UTR, Stripe `pi_…`, other provider's ID) → `order_ref`. `null` until a payment is detected |
 | `card`, `dispute` | Card (Stripe) orders only. See [Card payments](#card-payments-and-fraud-protection) |
 | `failure_reason` | Only on a `failed` card order |
 

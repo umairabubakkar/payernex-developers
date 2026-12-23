@@ -120,7 +120,7 @@ X-Webhook-Event: payment.completed
 
 | Field | Notes |
 |-------|-------|
-| `transaction_id` | Best payment reference: blockchain hash → Binance order number → Binance internal ID → manual transaction ID → `order_ref` |
+| `transaction_id` | Best payment reference: blockchain hash → Binance order number → Binance internal ID → manual transaction ID → bank or card ID (bank transaction ID, UPI UTR, Stripe `pi_…`, other provider's ID) → `order_ref` |
 | `binance_internal_id`, `binance_order_no` | `null` for non-Binance payments |
 | `card` | Only on card (Stripe) payments; same object as the order API |
 | `test` | `true` on test orders. Never deliver real goods for a test notification |
