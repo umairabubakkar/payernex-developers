@@ -127,7 +127,7 @@ Use it to confirm a webhook before you fulfil, or to poll if you missed one.
 
 | Field | Description |
 |-------|-------------|
-| `paid_amount`, `paid_currency` | What was actually received. `null` until a payment is detected. It can be in another currency than `amount`, for example PKR for a bank transfer on a USDT order. **Check these, not `amount`** |
+| `paid_amount`, `paid_currency` | What was actually received. `null` until a payment is detected. It can be in another currency than `amount`, for example PKR for a bank transfer on a USDT order. Payments on a merchant's custom gateway are reported in your invoice's own currency (`local_currency` if you sent one). **Check these, not `amount`** |
 | `status` | See [Order statuses](#order-statuses) |
 | `card`, `dispute` | Card (Stripe) orders only. See [Card payments](#card-payments-and-fraud-protection) |
 | `failure_reason` | Only on a `failed` card order |
