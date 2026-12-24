@@ -11,7 +11,7 @@ PayerNex tells your server about payments with signed HTTP POST requests. Never 
 | Signed with | Your account **Webhook Secret** (Dashboard → Developer) | That endpoint's own signing secret |
 | Signature header | `X-Signature` | `X-PayerNex-Signature` |
 | Event header | `X-Webhook-Event` | `X-PayerNex-Event` |
-| Retries | Yes (see 3.7) | No, sent once |
+| Retries | Yes (see 3.8) | No, sent once |
 | Best for | Your shop / plugin: one handler per integration | Extra systems: a backend, n8n, Zapier, Slack |
 
 Plugins should use the **order IPN** and send `ipn_url` on every order and every Express customer. That way each installation gets its own notifications even when one merchant runs several sites.
@@ -229,7 +229,34 @@ All endpoint events are signed with the endpoint's secret in `X-PayerNex-Signatu
 | `express_wallet.paid` | An Express Wallet deposit was credited | Flat deposit fields |
 | `test.ping` | You pressed **Send test** on the endpoint | Use it to check your signature code |
 
-## 3.7 Delivery rules
+## 3.7 Account payments (`money.in`, `money.out`)
+
+On the Enterprise and Lifetime plans, each account in **Dashboard → Payment Inbox** can send its payments to a webhook of its own, for example to keep a record of expenses. The merchant chooses for each account whether money in, money out or both are sent.
+
+```json
+{
+  "event": "money.out",
+  "id": "msg_1042",
+  "account": { "title": "My shop", "bank": "Bank Alfalah", "last4": "1234" },
+  "amount": 1500,
+  "currency": "PKR",
+  "counterparty": "ALI KHAN",
+  "reference": "FT0000000000TEST",
+  "own_transfer": false,
+  "sent_at": "2026-12-24T00:41:18.000Z",
+  "received_at": "2026-12-24T00:41:20.000Z",
+  "message": "PKR 1,500.00 sent to ALI KHAN ..."
+}
+```
+
+- These events are for bookkeeping. Do not deliver goods because of `money.in`; use `order.paid` or `payment.completed`, which name the order.
+- `counterparty` is who paid, or who was paid. It, `reference`, `sent_at` and `message` can be `null`.
+- `own_transfer` comes with `money.out` only. `true` means that the money went to another account of the same merchant.
+- Headers: `X-PayerNex-Event`, and `X-PayerNex-Signature` (HMAC-SHA256 of the raw body, lowercase hex) made with the webhook's own secret from the page **WhatsApp & Telegram**.
+- Without a `2xx` answer it is sent again about every minute for one hour. Skip an `id` you already have.
+- **Send test** posts the same fields with `"event": "test"`.
+
+## 3.8 Delivery rules
 
 | Rule | Behaviour |
 |------|-----------|
@@ -248,7 +275,7 @@ All endpoint events are signed with the endpoint's secret in `X-PayerNex-Signatu
 - orders: `GET /api/v1/order/{order_ref}` for your unpaid invoices until a little after `expires_at`;
 - Express Wallet: `GET /api/v1/express-wallet/deposits?since_id={last processed}` and credit anything new (same idempotency rule).
 
-## 3.8 Common mistakes
+## 3.9 Common mistakes
 
 - Hashing a re-encoded body (`JSON.stringify(req.body)` after `express.json()`, `json_encode(json_decode($raw))`).
 - Using the API key instead of the Webhook Secret, or the account secret for an endpoint delivery.
